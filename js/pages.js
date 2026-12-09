@@ -11,7 +11,11 @@
 
   var app = function () { return document.getElementById('app'); };
 
-  function go(path) { window.location.hash = '#/' + path; }
+  /* 统一走 app.js 的跳转：它会在地址没变化（登录页本来就在 #/home）时手动渲染一次 */
+  function go(path) {
+    if (window.go) { window.go(path); return; }
+    window.location.hash = '#/' + path;
+  }
 
   function bindBack() {
     document.querySelectorAll('[data-back]').forEach(function (b) {
