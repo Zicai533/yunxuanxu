@@ -204,6 +204,37 @@
 
   /* ---------------- 整体拉取 ---------------- */
 
+  /* 还没写进云端的本地改动，拉取后要重新盖回去，
+     否则刚注册/刚发的帖子会被云端旧数据"抹掉" */
+  var FROM = {
+    users: userFrom, posts: postFrom, comments: commentFrom, likes: likeFrom,
+    reports: reportFrom, notices: noticeFrom, messages: msgFrom
+  };
+
+  function findById(arr, id) {
+    for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) return i; }
+    return -1;
+  }
+
+  function applyPending() {
+    QUEUE.forEach(function (op) {
+      if (op.t === 'up' && FROM[op.table] && C[op.table]) {
+        var row = FROM[op.table](op.row);
+        if (findById(C[op.table], row.id) < 0) C[op.table].push(row);
+      } else if (op.t === 'post') {
+        var p = postFrom(op.row);
+        if (findById(C.posts, p.id) < 0) C.posts.push(p);
+      } else if (op.t === 'view') {
+        if (findById(C.viewLog, op.postId + '|' + op.dev) < 0) {
+          C.viewLog.push({ id: op.postId + '|' + op.dev, postId: op.postId, dev: op.dev, at: Date.now() });
+        }
+      } else if (op.t === 'del' && /^id=eq\./.test(op.filter || '') && C[op.table]) {
+        var idx = findById(C[op.table], decodeURIComponent(op.filter.slice(6)));
+        if (idx >= 0) C[op.table].splice(idx, 1);
+      }
+    });
+  }
+
   function pull() {
     return Promise.all([
       rest('GET', 'users?select=*'),
@@ -223,6 +254,7 @@
       C.notices = (res[5] || []).map(noticeFrom);
       C.messages = (res[6] || []).map(msgFrom);
       C.viewLog = (res[7] || []).map(viewFrom);
+      applyPending();
     });
   }
 
