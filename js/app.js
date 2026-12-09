@@ -20,8 +20,12 @@
 
   /* 全局跳转：供页面脚本调用 */
   function go(path) {
+    var target = '#/' + path;
+    /* 登录/注册页本身就停在 #/home，这里地址没变化不会触发 hashchange，
+       必须手动渲染一次，否则注册成功后界面还停在表单上 */
+    if (window.location.hash === target) { render(); return; }
     silence = true;
-    window.location.hash = '#/' + path;
+    window.location.hash = target;
   }
   window.go = go;
 
