@@ -33,13 +33,19 @@
   }
 
   function topbar() {
+    var me = S.me();
     var un = S.unreadTotal();
+    var right = '';
+    if (!me) {
+      right = '<button class="btn sm" data-go="mine" style="padding:5px 14px">登录</button>';
+    } else {
+      if (S.isAdmin(me)) right += '<button class="btn sm" data-go="admin" style="padding:5px 14px">管理</button>';
+      right += '<button class="icon-btn" data-go="messages" title="私信">' + U.ICONS.mail +
+        (un ? '<i class="dot">' + (un > 99 ? '99+' : un) + '</i>' : '') + '</button>' +
+        '<button class="icon-btn" data-go="mine" title="我的">' + U.ICONS.user + '</button>';
+    }
     return '<header class="hd"><div class="hd-in">' + brandHTML() +
-      '<div class="hd-right">' +
-      '<button class="icon-btn" data-go="messages" title="私信">' + U.ICONS.mail +
-      (un ? '<i class="dot">' + (un > 99 ? '99+' : un) + '</i>' : '') + '</button>' +
-      '<button class="icon-btn" data-go="mine" title="我的">' + U.ICONS.user + '</button>' +
-      '</div></div></header>';
+      '<div class="hd-right">' + right + '</div></div></header>';
   }
 
   function tabbar(active) {
