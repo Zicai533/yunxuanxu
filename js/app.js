@@ -40,9 +40,6 @@
   }
 
   function render() {
-    var me = window.S.me();
-    if (!me) { window.P.renderAuth(); return; }
-
     var raw = cur();
     var qIndex = raw.indexOf('?');
     var path = qIndex >= 0 ? raw.slice(0, qIndex) : raw;
@@ -54,6 +51,26 @@
       'publish': '发布信息 · 云萱叙', 'messages': '私信 · 云萱叙',
       'mine': '我的 · 云萱叙', 'admin': '管理后台 · 云萱叙'
     };
+
+    var me = window.S.me();
+
+    /* 未登录也能看首页和详情，只有发布、私信、我的、后台才拦登录 */
+    if (!me) {
+      if (isHome(path)) {
+        document.title = titles.home;
+        window.P.renderHome();
+        window.scrollTo(0, 0);
+        return;
+      }
+      if (seg[0] === 'post' && seg[1]) {
+        document.title = '信息详情 · 云萱叙';
+        window.P.renderDetail(seg[1]);
+        window.scrollTo(0, 0);
+        return;
+      }
+      window.P.renderAuth();
+      return;
+    }
 
     if (isHome(path)) {
       document.title = titles.home;
@@ -84,11 +101,8 @@
 
   window.addEventListener('hashchange', function () {
     if (silence) { silence = false; render(); return; }
-    /* 非程序化变化（浏览器后退 / 前进）：只要不是首页，一律落回首页 */
-    if (!isHome()) {
-      window.location.replace('#/home');
-      return;
-    }
+    /* 外部进入（分享链接、浏览器前进后退）都按地址渲染，
+       不再强制弹回首页，否则复制出去的详情链接打不开 */
     render();
   });
 
